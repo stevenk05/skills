@@ -69,11 +69,21 @@ KNOWN_DATASETS = {
 }
 
 
+def _normalize_model_name(name: str) -> str:
+    """Lowercase and treat hyphens and underscores the same.
+
+    Hub model ids usually use hyphens (google/vit-base-patch16-224-in21k) while
+    timm-style names use underscores (vit_base_patch16_224), so compare both
+    spellings the same way.
+    """
+    return name.lower().replace("-", "_")
+
+
 def extract_model_params(model_name: str) -> float:
     """Extract model size in millions of parameters from the model name."""
-    name_lower = model_name.lower()
+    name_normalized = _normalize_model_name(model_name)
     for key, params in MODEL_PARAMS_M.items():
-        if key.lower() in name_lower:
+        if _normalize_model_name(key) in name_normalized:
             return params
     return 30.0  # reasonable default for vision models
 
